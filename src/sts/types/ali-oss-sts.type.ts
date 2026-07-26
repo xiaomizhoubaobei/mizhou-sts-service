@@ -16,5 +16,5 @@ export interface AliOssAssumedRoleUser {
 
 export interface AliOssAssumeRoleResult {
   credentials: AliOssCredentials;
-  assumedRoleUser: AliOssAssumedRoleUser;
+  assumedRoleUser?: AliOssAssumedRoleUser;
 }
