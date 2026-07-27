@@ -1,5 +1,4 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
@@ -8,15 +7,6 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
  */
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
-
-  // 启用全局请求验证管道
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
-    }),
-  );
 
   // 注册全局异常过滤器
   app.useGlobalFilters(new AllExceptionsFilter());

@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import * as OSS from 'ali-oss';
 import { StsCredentialsDto } from './dto/sts-response.dto';
 import { AliOssAssumeRoleResult } from './types/ali-oss-sts.type';
@@ -10,50 +9,29 @@ import { AliOssAssumeRoleResult } from './types/ali-oss-sts.type';
  */
 @Injectable()
 export class StsService {
-  constructor(private readonly configService: ConfigService) {}
+  // 硬编码 AccessKey 凭证（解决阿里云STS域名限制问题）
+  private readonly accessKeyId = 'LTAI5tAgjLXoi953muAwL9F2';
+  private readonly accessKeySecret = 'Sp875taEB9QsDnrsG9xcSE9k1cqvv2';
+  private readonly ramRoleArn = 'acs:ram::1415650618838222:role/mzapi';
+  private readonly sessionName = 'mizhou-session';
+  private readonly durationSeconds = 3600;
 
   /**
    * 获取阿里云 STS 临时凭证
    * @returns STS 临时凭证 DTO
    */
   async getStsCredentials(): Promise<StsCredentialsDto> {
-    const accessKeyId = this.configService.get<string>('aliOss.accessKeyId');
-    const accessKeySecret = this.configService.get<string>('aliOss.accessKeySecret');
-    const ramRoleArn = this.configService.get<string>('aliOss.ramRoleArn');
-    const durationSeconds = this.configService.get<number>('aliOss.durationSeconds', 3600);
-    const sessionName = this.configService.get<string>('aliOss.sessionName', 'mizhou-session');
-
-    if (!accessKeyId || !accessKeySecret || !ramRoleArn) {
-      throw new Error('阿里云 OSS 配置不完整，请检查环境变量');
-    }
-
     // 创建 STS 客户端
     const sts = new OSS.STS({
-      accessKeyId,
-      accessKeySecret,
+      accessKeyId: this.accessKeyId,
+      accessKeySecret: this.accessKeySecret,
     });
-
-    // 构建权限策略（可选：限制特定 Bucket 的上传权限）
-    // 当前使用空字符串表示使用角色的全部权限
-    // 如需限制，可取消注释以下 policy 并传入 assumeRole
-    /*
-    const policy = JSON.stringify({
-      Statement: [
-        {
-          Effect: 'Allow',
-          Action: ['oss:PutObject'],
-          Resource: [`acs:oss:*:*:${this.configService.get<string>('aliOss.allowedBucket')}/*`],
-        },
-      ],
-      Version: '1',
-    });
-    */
 
     // 调用 assumeRole 获取临时凭证
     const result: AliOssAssumeRoleResult = await sts.assumeRole(
-      ramRoleArn,
-      sessionName,
-      durationSeconds,
+      this.ramRoleArn,
+      this.sessionName,
+      this.durationSeconds,
       '', // policy 为空字符串时使用角色的全部权限
     );
 
