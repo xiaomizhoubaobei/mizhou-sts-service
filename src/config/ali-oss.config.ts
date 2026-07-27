@@ -12,7 +12,8 @@ import {
  * 从环境变量读取并转换为品牌类型
  */
 export const aliOssConfig = registerAs('aliOss', () => {
-  const ramRoleArn = process.env.ALI_RAM_ROLE_ARN || '';
+  // 硬编码 RAM Role ARN（解决阿里云STS域名限制问题）
+  const ramRoleArn = 'acs:ram::1415650618838222:role/mzapi';
 
   // 验证 RAM Role ARN 格式
   const arnPattern = /^acs:ram::\d+:role\/.+/;

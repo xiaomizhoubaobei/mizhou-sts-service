@@ -19,9 +19,6 @@ class EnvironmentVariables {
   @IsString()
   ALI_ACCESS_KEY_SECRET!: string;
 
-  @IsString()
-  ALI_RAM_ROLE_ARN!: string;
-
   @IsNumber()
   @Min(900)
   @Max(43200)
