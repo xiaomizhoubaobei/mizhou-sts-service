@@ -16,6 +16,22 @@ export class StsService {
   private readonly sessionName = 'mizhou-session';
   private readonly durationSeconds = 3600;
 
+  // policy策略配置
+  private readonly policy = {
+    "Version": "1",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": [
+          "oss:PutObject"
+        ],
+        "Resource": [
+          "acs:oss:*:*:xmzapi/*"
+        ]
+      }
+    ]
+  };
+
   /**
    * 获取阿里云 STS 临时凭证
    * @returns STS 临时凭证 DTO
@@ -31,7 +47,7 @@ export class StsService {
     // 注意：ali-oss assumeRole 签名是 (role, policy, expiration, session)
     const result: AliOssAssumeRoleResult = await sts.assumeRole(
       this.ramRoleArn,
-      '', // policy 为空时使用角色的全部权限
+      JSON.stringify(this.policy), // policy 限制为仅允许上传文件到指定bucket
       this.durationSeconds,
       this.sessionName,
     );
