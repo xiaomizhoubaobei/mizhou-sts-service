@@ -28,11 +28,12 @@ export class StsService {
     });
 
     // 调用 assumeRole 获取临时凭证
+    // 注意：ali-oss assumeRole 签名是 (role, policy, expiration, session)
     const result: AliOssAssumeRoleResult = await sts.assumeRole(
       this.ramRoleArn,
-      this.sessionName,
+      '', // policy 为空时使用角色的全部权限
       this.durationSeconds,
-      '', // policy 为空字符串时使用角色的全部权限
+      this.sessionName,
     );
 
     return {
